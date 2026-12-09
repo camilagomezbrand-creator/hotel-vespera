@@ -76,7 +76,7 @@ for _, uniform in Uniforms.list do
 	end
 end
 
-local function loadPasses(player: Player)
+function Monetization.loadPasses(player: Player)
 	for key, pass in Config.GamePasses do
 		if pass.id ~= 0 then
 			local ok, owns = pcall(function()
@@ -174,11 +174,6 @@ local function onBuy(player: Player, kind: string, key: string, currency: string
 end
 
 function Monetization.start()
-	Players.PlayerAdded:Connect(function(player)
-		-- espera a que DataService cargue
-		task.defer(loadPasses, player)
-	end)
-
 	Remotes.get("Buy").OnServerEvent:Connect(onBuy)
 
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
