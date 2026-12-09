@@ -165,13 +165,13 @@ local function sign(parent, cf: CFrame, title: string, body: string, w: number?,
 	return p
 end
 
-local function lamp(parent, floor: string, pos: Vector3, isPoint: boolean?)
+local function lamp(parent, floor: string, pos: Vector3, isPoint: boolean?, bright: boolean?)
 	local bulb = block(parent, "Lamp", Vector3.new(1.6, 1.6, 1.6), pos, C.warmLight, Enum.Material.Neon)
 	bulb.Shape = Enum.PartType.Ball
 	local light = Instance.new("PointLight")
 	light.Color = C.warmLight
-	light.Range = 18
-	light.Brightness = 1.3
+	light.Range = bright and 28 or 20
+	light.Brightness = bright and 2.4 or 1.6
 	light.Shadows = true
 	light.Parent = bulb
 	local cap = block(parent, "LampCap", Vector3.new(2.2, 0.4, 2.2), pos + Vector3.new(0, 0.9, 0), C.brass, Enum.Material.Metal)
@@ -301,9 +301,10 @@ end
 
 local function buildLighting()
 	Lighting.ClockTime = 0
-	Lighting.Brightness = 1
-	Lighting.Ambient = Color3.fromRGB(35, 35, 50)
-	Lighting.OutdoorAmbient = Color3.fromRGB(25, 25, 40)
+	Lighting.Brightness = 1.5
+	Lighting.Ambient = Color3.fromRGB(70, 65, 70)
+	Lighting.OutdoorAmbient = Color3.fromRGB(55, 55, 70)
+	Lighting.ExposureCompensation = 0.4
 	Lighting.EnvironmentDiffuseScale = 0.3
 	Lighting.EnvironmentSpecularScale = 0.3
 	Lighting.FogColor = C.midnight
@@ -501,7 +502,11 @@ local function buildLobby(parent)
 
 	-- Lámparas
 	for _, pos in { Vector3.new(-20, 18.5, -15), Vector3.new(-20, 18.5, 15), Vector3.new(20, 18.5, 15), Vector3.new(0, 18.5, 3), Vector3.new(30, 18.5, -22) } do
-		lamp(parent, F, pos + Vector3.new(0, Y, 0))
+		lamp(parent, F, pos + Vector3.new(0, Y, 0), true, true)
+	end
+	-- Luz cálida extra sobre la recepción (no son puntos de anomalía)
+	for _, pos in { Vector3.new(-8, 17, -14), Vector3.new(8, 17, -14), Vector3.new(0, 17, -22), Vector3.new(-25, 17, -24), Vector3.new(25, 17, 0), Vector3.new(0, 17, 22) } do
+		lamp(parent, F, pos + Vector3.new(0, Y, 0), false, true)
 	end
 
 	-- Ducto, espejo y lugares para anomalías

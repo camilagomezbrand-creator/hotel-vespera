@@ -17,9 +17,16 @@ local function stars(n: number): string
 	return string.rep("★", n) .. string.rep("☆", 5 - n)
 end
 
+Results.onClosed = nil :: (() -> ())?
+
 function Results.show(r)
 	local screen = UI.new("ScreenGui", { Name = "Results", ResetOnSpawn = false, DisplayOrder = 20, Parent = player:WaitForChild("PlayerGui") })
 	local panel, content, close = UI.panel(screen, r.success and "Resultados del turno" or "El hotel despertó...", UDim2.fromScale(0.75, 0.85))
+	screen.Destroying:Connect(function()
+		if Results.onClosed then
+			task.defer(Results.onClosed)
+		end
+	end)
 	close.MouseButton1Click:Connect(function()
 		screen:Destroy()
 	end)

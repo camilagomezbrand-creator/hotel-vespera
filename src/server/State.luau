@@ -84,7 +84,7 @@ end
 
 function State.roleOf(player: Player): string
 	if State.count() <= 1 then
-		return "Todos"
+		return "Todos" -- jugando solo siempre tienes todos los roles
 	end
 	return State.roles[player] or "Todos"
 end

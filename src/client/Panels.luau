@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 
 local UI = require(script.Parent.UI)
 local Store = require(script.Parent.Store)
+local Guide = require(script.Parent.Guide)
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Catalog = require(Shared.AnomalyCatalog)
 local Config = require(Shared.Config)
@@ -179,24 +180,79 @@ function Panels.guest(card)
 end
 
 ------------------------------------------------------------------
--- Elegir rol
+-- ¿Cómo quieres jugar? (aparece al entrar y después de cada turno)
 ------------------------------------------------------------------
 
-function Panels.roles()
-	local _, content = open("roles", "📋 Elige tu rol", UDim2.fromScale(0.8, 0.8))
-	UI.label("Si juegas solo, haces todo (Todos los roles). En equipo, repártanse el hotel.", { Size = UDim2.new(1, 0, 0, 44), Parent = content })
-	local grid = UI.new("Frame", { Size = UDim2.new(1, 0, 0, 380), Position = UDim2.fromOffset(0, 50), BackgroundTransparency = 1, Parent = content }, {
-		UI.new("UIGridLayout", { CellSize = UDim2.new(0.5, -10, 0, 170), CellPadding = UDim2.fromOffset(10, 10) }),
+function Panels.playMode()
+	local _, content = open("playmode", "🌙 ¿Cómo quieres jugar esta noche?", UDim2.fromScale(0.9, 0.9))
+	UI.new("UIListLayout", { Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = content })
+
+	local solo = UI.button("🧍  JUGAR SOLO\n(haces todos los roles)", C.green, {
+		LayoutOrder = 1,
+		Size = UDim2.new(1, -20, 0, 80),
+		TextSize = 22,
+		Parent = content,
+	})
+	solo.MouseButton1Click:Connect(function()
+		Remotes.get("SelectRole"):FireServer("Todos")
+		closeCurrent()
+	end)
+
+	UI.label("👥 O juega en equipo: elige tu rol", {
+		LayoutOrder = 2,
+		Font = Enum.Font.Merriweather,
+		TextSize = 20,
+		TextColor3 = C.wine,
+		Size = UDim2.new(1, 0, 0, 30),
+		Parent = content,
+	})
+	local grid = UI.new("Frame", { LayoutOrder = 3, Size = UDim2.new(1, -20, 0, 300), BackgroundTransparency = 1, Parent = content }, {
+		UI.new("UIGridLayout", { CellSize = UDim2.new(0.5, -6, 0, 140), CellPadding = UDim2.fromOffset(10, 10) }),
 	})
 	for _, id in Roles.order do
 		local role = Roles.list[id]
-		local card = UI.new("TextButton", { Text = "", BackgroundColor3 = role.color, AutoButtonColor = true, Parent = grid }, { UI.corner(12), UI.stroke(C.brass, 2), UI.padding(10), UI.list(4) })
-		UI.label(role.icon .. " " .. role.name, { TextColor3 = C.cream, Font = Enum.Font.Merriweather, TextSize = 24, Size = UDim2.new(1, 0, 0, 34), Parent = card })
-		UI.label(role.desc, { TextColor3 = C.cream, TextSize = 16, Size = UDim2.new(1, 0, 0, 90), Parent = card })
+		local card = UI.new("TextButton", { Text = "", BackgroundColor3 = role.color, AutoButtonColor = true, Parent = grid }, { UI.corner(12), UI.stroke(C.brass, 2), UI.padding(8) })
+		UI.label(role.icon .. " " .. role.name, { TextColor3 = C.cream, Font = Enum.Font.Merriweather, TextSize = 22, Size = UDim2.new(1, 0, 0, 30), Parent = card })
+		UI.label(role.desc, { Position = UDim2.fromOffset(0, 34), TextColor3 = C.cream, TextSize = 15, Size = UDim2.new(1, 0, 1, -34), TextYAlignment = Enum.TextYAlignment.Top, Parent = card })
 		card.MouseButton1Click:Connect(function()
 			Remotes.get("SelectRole"):FireServer(id)
 			closeCurrent()
 		end)
+	end
+	UI.label("Si eres el único en el servidor, igual tendrás todos los roles. Puedes cambiar de rol en el tablero 📋 Fichar entrada.", {
+		LayoutOrder = 4,
+		TextSize = 14,
+		Size = UDim2.new(1, -20, 0, 40),
+		Parent = content,
+	})
+end
+
+Panels.roles = Panels.playMode
+
+------------------------------------------------------------------
+-- ☰ Menú del lobby (todo en un solo lugar)
+------------------------------------------------------------------
+
+function Panels.menu()
+	local data = Store.data or {}
+	local _, content = open("menu", "☰ Menú", UDim2.fromScale(0.6, 0.8))
+	UI.new("UIListLayout", { Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = content })
+	UI.label("💰 " .. (data.coins or 0) .. "   🔑 " .. (data.goldKeys or 0) .. "   ·   " .. (data.rankName or "Aprendiz"), {
+		LayoutOrder = 0,
+		Font = Enum.Font.BuilderSansBold,
+		Parent = content,
+	})
+	local items = {
+		{ "🌙 Empezar turno / cambiar rol", Panels.playMode },
+		{ "📁 Archivo de anomalías", Panels.archive },
+		{ "🛒 Tienda", function()
+			Panels.shop()
+		end },
+		{ "👔 Vestidor", Panels.wardrobe },
+		{ "⚙️ Opciones", Panels.options },
+	}
+	for i, item in items do
+		UI.button(item[1], i == 1 and C.green or C.wine, { LayoutOrder = i, Size = UDim2.new(1, -20, 0, 58), TextSize = 20, Parent = content }).MouseButton1Click:Connect(item[2])
 	end
 end
 
@@ -355,6 +411,10 @@ function Panels.options()
 		task.delay(0.3, Panels.options)
 	end)
 	UI.label("Modo tranquilo quita los monstruos que persiguen (para jugadores más chicos).", { TextSize = 15, Size = UDim2.new(1, 0, 0, 40), Parent = content })
+	UI.button(Guide.enabled and "🎯 Guía de objetivos: SÍ" or "🎯 Guía de objetivos: NO", Guide.enabled and C.green or C.wine, { Size = UDim2.fromOffset(300, 56), Parent = content }).MouseButton1Click:Connect(function()
+		Guide.enabled = not Guide.enabled
+		task.delay(0.1, Panels.options)
+	end)
 	UI.button("🎬 Ver la intro otra vez", C.wine, { Size = UDim2.fromOffset(300, 56), Parent = content }).MouseButton1Click:Connect(function()
 		closeCurrent()
 		Panels.onPlayIntro()

@@ -396,23 +396,26 @@ local function startCountdown()
 	end)
 end
 
-local function clockIn(player: Player)
-	if State.roster[player] then
-		Remotes.get("OpenRoleSelect"):FireClient(player)
-		return
-	end
+-- Unirse al turno con un rol ("Todos" = jugar solo)
+local function clockIn(player: Player, roleId: string)
 	if State.phase == "Results" then
 		State.toast(player, "Espera a que termine la pantalla de resultados.", "info")
+		return
+	end
+	State.roles[player] = roleId
+	if State.roster[player] then
+		State.toast(player, Roles.list[roleId].icon .. " Tu rol: " .. Roles.list[roleId].name, "good")
+		State.dirty = true
 		return
 	end
 	State.roster[player] = true
 	if State.phase == "Shift" then
 		State.player(player)
+		player:SetAttribute("Energy", Config.Energy.Max)
 		State.toast(player, "Te uniste al turno en curso. ¡Suerte!", "good")
 	else
-		State.toastAll("📋 " .. player.DisplayName .. " fichó entrada. El turno empieza pronto.", "info")
+		State.toastAll("📋 " .. player.DisplayName .. " fichó entrada como " .. Roles.list[roleId].name .. ". El turno empieza pronto.", "info")
 	end
-	Remotes.get("OpenRoleSelect"):FireClient(player)
 	State.dirty = true
 	if State.phase == "Lobby" then
 		startCountdown()
@@ -430,20 +433,17 @@ function ShiftService.start()
 	for _, board in CollectionService:GetTagged("ClockIn") do
 		local p = board:FindFirstChildOfClass("ProximityPrompt")
 		if p then
-			p.Triggered:Connect(clockIn)
+			p.Triggered:Connect(function(player)
+				Remotes.get("OpenRoleSelect"):FireClient(player)
+			end)
 		end
 	end
 
 	Remotes.get("SelectRole").OnServerEvent:Connect(function(player, roleId)
-		if typeof(roleId) ~= "string" or not Roles.list[roleId] or roleId == "Todos" then
+		if typeof(roleId) ~= "string" or not Roles.list[roleId] then
 			return
 		end
-		if not State.roster[player] then
-			return
-		end
-		State.roles[player] = roleId
-		State.toast(player, Roles.list[roleId].icon .. " Tu rol: " .. Roles.list[roleId].name, "good")
-		State.dirty = true
+		clockIn(player, roleId)
 	end)
 
 	Remotes.get("SetQuietMode").OnServerEvent:Connect(function(player, on)

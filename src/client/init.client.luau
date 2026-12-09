@@ -16,6 +16,7 @@ local Panels = require(script.Panels)
 local Results = require(script.Results)
 local Intro = require(script.Intro)
 local Effects = require(script.Effects)
+local Guide = require(script.Guide)
 
 local player = Players.LocalPlayer
 
@@ -29,6 +30,7 @@ Panels.start()
 Cameras.start()
 Results.start()
 Effects.start()
+Guide.start(Hud.gui)
 
 ------------------------------------------------------------------
 -- Datos del servidor
@@ -41,6 +43,8 @@ Remotes.get("PlayerData").OnClientEvent:Connect(function(data)
 		introChecked = true
 		if not data.seenIntro then
 			task.delay(1, Intro.play)
+		else
+			task.delay(2, askPlayMode)
 		end
 	end
 end)
@@ -87,8 +91,23 @@ Hud.on.wardrobe = Panels.wardrobe
 Hud.on.options = Panels.options
 Panels.onPlayIntro = Intro.play
 
+-- Al entrar: elegir de una vez "Jugar solo" o un rol
+local function askPlayMode()
+	local snap = Store.snap
+	if Intro.isPlaying() or (snap and snap.clockedIn) or Store.phase() == "Results" then
+		return
+	end
+	if not Panels.isOpen("playmode") then
+		Panels.playMode()
+	end
+end
+
+Hud.on.menu = Panels.menu
 Intro.onFinished = function()
-	Hud.toast("📋 Ve al tablero de la pared derecha y ficha entrada para empezar tu turno.", "info")
+	task.delay(0.5, askPlayMode)
+end
+Results.onClosed = function()
+	task.delay(0.5, askPlayMode)
 end
 
 UserInputService.InputBegan:Connect(function(input, processed)

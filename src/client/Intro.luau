@@ -17,6 +17,9 @@ local Intro = {}
 Intro.onFinished = function() end
 
 local playing = false
+function Intro.isPlaying(): boolean
+	return playing
+end
 
 local STEPS = {
 	{ cam = nil, seconds = 6, text = "📩 Una carta del Hotel Véspera:\n\n“Se busca recepcionista de noche. Buen sueldo.\nNingún requisito, salvo no dormirse.”" },

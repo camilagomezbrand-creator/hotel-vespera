@@ -131,7 +131,7 @@ function Hud.build()
 	-- Mensajes
 	toastHolder = UI.new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 84),
+		Position = UDim2.new(0.5, 0, 0, 148),
 		Size = UDim2.new(0.5, 0, 0, 300),
 		BackgroundTransparency = 1,
 		Parent = gui,
@@ -216,37 +216,30 @@ function Hud.build()
 	refs.report = UI.button("📸\nREPORTAR\n(Q)", C.neon, {
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.fromScale(1, 1),
-		Size = UDim2.fromOffset(130, 130),
+		Size = UDim2.fromOffset(110, 110),
 		TextColor3 = C.midnight,
-		TextSize = 22,
+		TextSize = 20,
 		Parent = br,
 	})
 	refs.report.MouseButton1Click:Connect(call("report"))
-	refs.flash = UI.button("🔦 F", C.midnight, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -140, 1, 0), Size = UDim2.fromOffset(72, 62), Parent = br })
+	refs.flash = UI.button("🔦 F", C.midnight, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -118, 1, 0), Size = UDim2.fromOffset(66, 54), Parent = br })
 	refs.flash.MouseButton1Click:Connect(call("flashlight"))
-	refs.radio = UI.button("📻 V", C.midnight, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -140, 1, -68), Size = UDim2.fromOffset(72, 62), Parent = br })
+	refs.radio = UI.button("📻 V", C.midnight, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -118, 1, -60), Size = UDim2.fromOffset(66, 54), Parent = br })
 	refs.radio.MouseButton1Click:Connect(call("radio"))
-	refs.thermos = UI.button("☕ C", C.wine, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -220, 1, 0), Size = UDim2.fromOffset(72, 62), Visible = false, Parent = br })
+	refs.thermos = UI.button("☕ C", C.wine, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -190, 1, 0), Size = UDim2.fromOffset(66, 54), Visible = false, Parent = br })
 	refs.thermos.MouseButton1Click:Connect(call("thermos"))
 
-	-- Botones abajo a la izquierda (libro en turno, menús en el lobby)
-	local bl = UI.new("Frame", {
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 12, 1, -160),
-		Size = UDim2.fromOffset(150, 300),
+	-- Botones pequeños arriba a la izquierda (no tapan el joystick del celular)
+	local tl = UI.new("Frame", {
+		Position = UDim2.fromOffset(10, 104),
+		Size = UDim2.fromOffset(250, 46),
 		BackgroundTransparency = 1,
 		Parent = gui,
-	}, { UI.list(8) })
-	local function side(text, action)
-		local b = UI.button(text, C.wine, { Size = UDim2.fromOffset(150, 56), TextSize = 18, Parent = bl })
-		b.MouseButton1Click:Connect(call(action))
-		return b
-	end
-	refs.bookBtn = side("📖 Libro (Tab)", "book")
-	refs.archiveBtn = side("📁 Archivo", "archive")
-	refs.shopBtn = side("🛒 Tienda", "shop")
-	refs.wardrobeBtn = side("👔 Vestidor", "wardrobe")
-	refs.optionsBtn = side("⚙️ Opciones", "options")
+	}, { UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8) }) })
+	refs.menuBtn = UI.button("☰ Menú", C.wine, { Size = UDim2.fromOffset(110, 44), TextSize = 18, Parent = tl })
+	refs.menuBtn.MouseButton1Click:Connect(call("menu"))
+	refs.bookBtn = UI.button("📖 Libro", C.wine, { Size = UDim2.fromOffset(110, 44), TextSize = 18, Parent = tl })
+	refs.bookBtn.MouseButton1Click:Connect(call("book"))
 
 	-- Actualizar cada frame (barato: solo textos)
 	RunService.RenderStepped:Connect(Hud.refresh)
@@ -306,10 +299,7 @@ function Hud.refresh()
 	refs.flash.BackgroundColor3 = player:GetAttribute("FlashlightOn") and C.brass or C.midnight
 	refs.thermos.Visible = inShift and Store.ownsPass("Cafetera")
 	refs.bookBtn.Visible = inShift
-	refs.archiveBtn.Visible = not inShift
-	refs.shopBtn.Visible = not inShift
-	refs.wardrobeBtn.Visible = not inShift
-	refs.optionsBtn.Visible = not inShift
+	refs.menuBtn.Visible = not inShift
 
 	-- Aviso del mostrador
 	local snap = Store.snap

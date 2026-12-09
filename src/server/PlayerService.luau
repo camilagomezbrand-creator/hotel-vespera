@@ -88,19 +88,19 @@ local function updateFlashlight(player: Player)
 	if not light then
 		light = Instance.new("SpotLight")
 		light.Name = "Linterna"
-		light.Angle = 55
-		light.Brightness = 4
+		light.Angle = 65
+		light.Brightness = 8
 		light.Face = Enum.NormalId.Front
 		light.Shadows = true
 		light.Color = Color3.fromRGB(255, 245, 220)
 		light.Parent = head
 	end
-	local range = 30
+	local range = 50
 	if State.role(player).strongFlashlight then
 		range += 10
 	end
 	if Monetization.owns(player, "LuxuryFlashlight") then
-		range += 12
+		range += 10
 	end
 	light.Range = range
 	light.Enabled = player:GetAttribute("FlashlightOn") == true

@@ -133,7 +133,7 @@ end
 function GuestService.snapshotFor(player: Player)
 	local taskList = {}
 	for _, t in tasks do
-		table.insert(taskList, { text = t.text, kind = t.kind, room = t.room, deadline = t.deadline, vip = t.vip })
+		table.insert(taskList, { text = t.text, kind = t.kind, room = t.room, deadline = t.deadline, vip = t.vip, item = t.item })
 	end
 	local front = queue[1]
 	return {
