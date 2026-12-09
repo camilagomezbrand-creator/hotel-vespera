@@ -65,6 +65,9 @@ local function remove(record)
 end
 
 function AnomalyService.spawn(def, point: BasePart?)
+	if point and busy[point] then
+		return nil
+	end
 	point = point or (function()
 		local options = pointsFor(def)
 		if #options == 0 then

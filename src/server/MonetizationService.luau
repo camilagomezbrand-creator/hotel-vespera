@@ -36,7 +36,7 @@ local function grantPass(player: Player, passKey: string)
 	DataService.push(player)
 	local pass = Config.GamePasses[passKey]
 	toast(player, "¡Ya tienes " .. (pass and pass.name or passKey) .. "!", "good")
-	if passKey == "VIP" and player.Character then
+	if passKey == "VIP" then
 		player:SetAttribute("VIP", true)
 	end
 end

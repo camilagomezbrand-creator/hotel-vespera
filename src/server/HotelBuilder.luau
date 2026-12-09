@@ -392,7 +392,7 @@ local function buildLobby(parent)
 	sign(parent, CFrame.lookAt(Vector3.new(19.4, Y + 7, -24), Vector3.new(10, Y + 7, -24)), "📹 Cámaras", "Cambia de cámara con las flechas. También puedes REPORTAR desde aquí.", 5, 3)
 
 	-- Mostrador
-	local desk = block(parent, "Desk", Vector3.new(24, 4, 3), Vector3.new(0, Y + 2, -10), C.wine, Enum.Material.Wood)
+	block(parent, "Desk", Vector3.new(24, 4, 3), Vector3.new(0, Y + 2, -10), C.wine, Enum.Material.Wood)
 	block(parent, "DeskTop", Vector3.new(24.6, 0.4, 3.6), Vector3.new(0, Y + 4.2, -10), C.cream, Enum.Material.Marble)
 	local bell = block(parent, "DeskBell", Vector3.new(0.9, 0.5, 0.9), Vector3.new(0, Y + 4.65, -9.6), C.brass, Enum.Material.Metal)
 	bell.Shape = Enum.PartType.Cylinder
@@ -470,7 +470,7 @@ local function buildLobby(parent)
 		parent,
 		CFrame.lookAt(Vector3.new(39.4, Y + 7, 20), Vector3.new(0, Y + 7, 20)),
 		"Reglas del turno",
-		"1. A las 11 PM memoriza cómo es el hotel.\n2. Si algo cambió, apúntalo y pulsa REPORTAR (E).\n3. Arregla lo reportado antes de la siguiente campanada.\n4. Revisa el libro antes de dar una llave.\n5. Si el hotel tiembla... arregla rápido.",
+		"1. A las 11 PM memoriza cómo es el hotel.\n2. Si algo cambió, apúntalo y pulsa REPORTAR (Q).\n3. Arregla lo reportado antes de la siguiente campanada.\n4. Revisa el libro antes de dar una llave.\n5. Si el hotel tiembla... arregla rápido.",
 		7,
 		6
 	)
