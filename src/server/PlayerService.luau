@@ -12,6 +12,7 @@ local Remotes = require(Shared.Remotes)
 local State = require(script.Parent.State)
 local Builder = require(script.Parent.HotelBuilder)
 local DataService = require(script.Parent.DataService)
+local Characters = require(script.Parent.Characters)
 local Monetization = require(script.Parent.MonetizationService)
 local AnomalyService = require(script.Parent.AnomalyService)
 
@@ -38,11 +39,43 @@ function PlayerService.applyUniform(player: Player)
 	if not torso or not torso:IsA("BasePart") then
 		return
 	end
+	local uniform = uniformOf(player)
+
+	-- Personaje 3D del uniforme (si Cami lo importó en ServerStorage/Personajes)
+	if char:GetAttribute("UniformId") == uniform.id then
+		return
+	end
+	local body = Characters.playerModel(Characters.uniformModels[uniform.id])
+	if body then
+		local ok = pcall(function()
+			local rootPart = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			for _, n in { "Animate", "Health" } do
+				local sc = char:FindFirstChild(n)
+				if sc and not body:FindFirstChild(n) then
+					sc:Clone().Parent = body
+				end
+			end
+			body.Name = player.Name
+			body:SetAttribute("UniformId", uniform.id)
+			body:PivotTo(rootPart and rootPart.CFrame or char:GetPivot())
+			player.Character = body
+			body.Parent = workspace
+			char:Destroy()
+		end)
+		if ok then
+			return
+		end
+		body:Destroy()
+	elseif char:GetAttribute("UniformId") then
+		-- Llevaba un uniforme 3D y el nuevo no tiene modelo: vuelve al avatar normal
+		player:LoadCharacter()
+		return
+	end
+
 	local old = char:FindFirstChild("UniformVest")
 	if old then
 		old:Destroy()
 	end
-	local uniform = uniformOf(player)
 	local vest = Instance.new("Part")
 	vest.Name = "UniformVest"
 	vest.Size = torso.Size + Vector3.new(0.15, -0.1, 0.15)

@@ -11,6 +11,7 @@ local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
 local NPC = require(script.Parent.NPC)
+local Characters = require(script.Parent.Characters)
 local Builder = require(script.Parent.HotelBuilder)
 local State = require(script.Parent.State)
 
@@ -515,6 +516,7 @@ end
 function Kinds.SofaGuest(point: BasePart)
 	local npc = NPC.create({
 		name = "HuespedSinCara",
+		model = "N08_Anomalo",
 		faceless = true,
 		skin = Color3.fromRGB(235, 230, 225),
 		shirt = Color3.fromRGB(60, 60, 70),
@@ -533,6 +535,7 @@ end
 function Kinds.RoomGuest(point: BasePart)
 	local npc = NPC.create({
 		name = "HuespedPasillo",
+		model = Characters.pick(Characters.guests),
 		shirt = Color3.fromRGB(rng:NextInteger(40, 200), rng:NextInteger(40, 200), rng:NextInteger(40, 200)),
 		static = true,
 		cframe = point.CFrame,
@@ -553,6 +556,7 @@ end
 function Kinds.TransparentGuest(point: BasePart)
 	local npc = NPC.create({
 		name = "HuespedTransparente",
+		model = "E03_Huesped000",
 		shirt = Color3.fromRGB(170, 200, 255),
 		skin = Color3.fromRGB(200, 220, 255),
 		transparency = 0.6,
@@ -572,6 +576,7 @@ end
 function Kinds.MirrorGhost(point: BasePart)
 	local npc = NPC.create({
 		name = "Silueta",
+		model = "G01_Timido",
 		shirt = Color3.fromRGB(10, 10, 12),
 		skin = Color3.fromRGB(10, 10, 12),
 		pants = Color3.fromRGB(10, 10, 12),
@@ -592,6 +597,7 @@ end
 function Kinds.ElevatorLady(point: BasePart)
 	local npc = NPC.create({
 		name = "DamaDelElevador",
+		model = "E02_DamaElevador",
 		shirt = Color3.fromRGB(120, 120, 130),
 		pants = Color3.fromRGB(120, 120, 130),
 		skin = Color3.fromRGB(220, 220, 225),
@@ -614,6 +620,7 @@ function Kinds.MischievousGhost(point: BasePart)
 	local center = point.Position
 	local npc = NPC.create({
 		name = "FantasmaTravieso",
+		model = "G02_Travieso",
 		shirt = Color3.fromRGB(240, 240, 255),
 		skin = Color3.fromRGB(240, 240, 255),
 		pants = Color3.fromRGB(240, 240, 255),
@@ -675,6 +682,7 @@ end
 function Kinds.FollowerGhost(point: BasePart)
 	local npc = NPC.create({
 		name = "ElQueTeSigue",
+		model = "G03_Seguidor",
 		shirt = Color3.fromRGB(180, 200, 230),
 		skin = Color3.fromRGB(180, 200, 230),
 		pants = Color3.fromRGB(180, 200, 230),
@@ -705,6 +713,7 @@ function Kinds.SlowMonster(point: BasePart, def)
 	local isPipes = def.id == "criatura_tuberias"
 	local npc = NPC.create({
 		name = isPipes and "CriaturaTuberias" or "ManiquiSastre",
+		model = isPipes and "M01_Tuberias" or "M02_Maniqui",
 		shirt = isPipes and Color3.fromRGB(40, 70, 45) or Color3.fromRGB(225, 210, 185),
 		skin = isPipes and Color3.fromRGB(30, 50, 35) or Color3.fromRGB(225, 210, 185),
 		pants = isPipes and Color3.fromRGB(30, 50, 35) or Color3.fromRGB(200, 185, 160),

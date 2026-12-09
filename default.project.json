@@ -18,6 +18,13 @@
           "$path": "src/client"
         }
       }
+    },
+    "ServerStorage": {
+      "$ignoreUnknownInstances": true,
+      "Personajes": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true
+      }
     }
   }
 }

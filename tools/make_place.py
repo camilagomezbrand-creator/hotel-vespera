@@ -17,6 +17,14 @@ def modules(d, skip):
             parts.append(item('ModuleScript', f[:-5], source=read(os.path.join(d,f))))
     return ''.join(parts)
 s = os.path.join(root,'src')
+def personajes():
+    # Si existe assets/Personajes.rbxmx (exportado desde Studio), se mete dentro de la carpeta
+    p = os.path.join(root,'assets','Personajes.rbxmx')
+    if os.path.exists(p):
+        x = read(p)
+        a = x.index('<Item'); b = x.rindex('</roblox>')
+        return x[a:b]
+    return item('Folder','Personajes')
 shared = item('Folder','Shared', modules(os.path.join(s,'shared'), set()))
 server = item('Script','Server', modules(os.path.join(s,'server'), {'init.server.luau'}), source=read(os.path.join(s,'server','init.server.luau')))
 client = item('LocalScript','Client', modules(os.path.join(s,'client'), {'init.client.luau'}), source=read(os.path.join(s,'client','init.client.luau')))
@@ -25,6 +33,7 @@ xml = ('<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http:
   + item('Lighting','Lighting', extra='<token name="Technology">4</token>')
   + item('ReplicatedStorage','ReplicatedStorage', shared)
   + item('ServerScriptService','ServerScriptService', server)
+  + item('ServerStorage','ServerStorage', personajes())
   + item('StarterPlayer','StarterPlayer', item('StarterPlayerScripts','StarterPlayerScripts', client))
   + '</roblox>')
 open(out,'w',encoding='utf-8').write(xml)

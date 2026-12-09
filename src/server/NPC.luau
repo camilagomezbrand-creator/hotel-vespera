@@ -2,6 +2,7 @@
 -- Luego puedes cambiarlos por modelos de la Caja de herramientas que tengan Humanoid.
 
 local PathfindingService = game:GetService("PathfindingService")
+local Characters = require(script.Parent.Characters)
 
 local NPC = {}
 
@@ -20,6 +21,7 @@ export type Options = {
 	glow: Color3?,
 	parent: Instance?,
 	cframe: CFrame,
+	model: string?, -- nombre del personaje 3D en ServerStorage/Personajes (si existe)
 }
 
 local function part(parent, name, size, color, transparency)
@@ -49,32 +51,59 @@ function NPC.create(opts: Options): Model
 	m.Name = opts.name or "NPC"
 
 	local root = part(m, "HumanoidRootPart", Vector3.new(2, 2, 1) * s, Color3.new(1, 1, 1), 1)
-	local torso = part(m, "Torso", Vector3.new(2, 2, 1) * s, opts.shirt or Color3.fromRGB(90, 90, 110), t)
-	local legs = part(m, "Legs", Vector3.new(1.8, 2, 0.9) * s, opts.pants or Color3.fromRGB(40, 40, 50), t)
-	local head = part(m, "Head", Vector3.new(1.2, 1.2, 1.2) * s, opts.skin or Color3.fromRGB(230, 190, 150), t)
-	local armL = part(m, "ArmL", Vector3.new(0.6, 1.9, 0.6) * s, opts.shirt or Color3.fromRGB(90, 90, 110), t)
-	local armR = part(m, "ArmR", Vector3.new(0.6, 1.9, 0.6) * s, opts.shirt or Color3.fromRGB(90, 90, 110), t)
-
 	local cf = opts.cframe
 	root.CFrame = cf
-	torso.CFrame = cf
-	legs.CFrame = cf * CFrame.new(0, -2 * s, 0)
-	head.CFrame = cf * CFrame.new(0, 1.65 * s, 0)
-	armL.CFrame = cf * CFrame.new(-1.3 * s, 0, 0)
-	armR.CFrame = cf * CFrame.new(1.3 * s, 0, 0)
+	local torso: BasePart, head: BasePart
 
-	if not opts.faceless then
-		local eyes = part(m, "Eyes", Vector3.new(0.7, 0.15, 0.05) * s, Color3.fromRGB(20, 20, 20), t)
-		eyes.CFrame = head.CFrame * CFrame.new(0, 0.15 * s, -0.6 * s)
-		weld(head, eyes)
-		eyes.CanCollide = false
-		eyes.Massless = true
-	end
+	local visual = Characters.visual(opts.model)
+	if visual then
+		-- Personaje 3D importado: se pega entero a la raíz invisible
+		if s ~= 1 then
+			pcall(function()
+				visual:ScaleTo(s)
+			end)
+		end
+		Characters.place(visual, cf, cf.Position.Y - 3 * s)
+		for _, d in visual:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = false
+				d.CanCollide = false
+				d.CanQuery = true
+				d.Massless = true
+				d.Transparency = math.max(d.Transparency, t)
+				weld(root, d)
+			end
+		end
+		visual.Name = "Cuerpo"
+		visual.Parent = m
+		head = (visual:FindFirstChild("Head", true) :: BasePart?) or root
+		torso = (visual:FindFirstChild("UpperTorso", true) :: BasePart?) or head
+	else
+		torso = part(m, "Torso", Vector3.new(2, 2, 1) * s, opts.shirt or Color3.fromRGB(90, 90, 110), t)
+		local legs = part(m, "Legs", Vector3.new(1.8, 2, 0.9) * s, opts.pants or Color3.fromRGB(40, 40, 50), t)
+		head = part(m, "Head", Vector3.new(1.2, 1.2, 1.2) * s, opts.skin or Color3.fromRGB(230, 190, 150), t)
+		local armL = part(m, "ArmL", Vector3.new(0.6, 1.9, 0.6) * s, opts.shirt or Color3.fromRGB(90, 90, 110), t)
+		local armR = part(m, "ArmR", Vector3.new(0.6, 1.9, 0.6) * s, opts.shirt or Color3.fromRGB(90, 90, 110), t)
 
-	for _, p in { torso, legs, head, armL, armR } do
-		weld(root, p)
-		p.CanCollide = false
-		p.Massless = true
+		torso.CFrame = cf
+		legs.CFrame = cf * CFrame.new(0, -2 * s, 0)
+		head.CFrame = cf * CFrame.new(0, 1.65 * s, 0)
+		armL.CFrame = cf * CFrame.new(-1.3 * s, 0, 0)
+		armR.CFrame = cf * CFrame.new(1.3 * s, 0, 0)
+
+		if not opts.faceless then
+			local eyes = part(m, "Eyes", Vector3.new(0.7, 0.15, 0.05) * s, Color3.fromRGB(20, 20, 20), t)
+			eyes.CFrame = head.CFrame * CFrame.new(0, 0.15 * s, -0.6 * s)
+			weld(head, eyes)
+			eyes.CanCollide = false
+			eyes.Massless = true
+		end
+
+		for _, p in { torso, legs, head, armL, armR } do
+			weld(root, p)
+			p.CanCollide = false
+			p.Massless = true
+		end
 	end
 
 	if opts.glow then

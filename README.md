@@ -119,3 +119,15 @@ default.project.json   le dice a Rojo dónde va cada carpeta
 ```
 
 Pendiente para la fase 2 del GDD: Piso 2 y Sótano, misiones diarias, Sobres de propina, el gato del hotel, ranking semanal, pase de temporada y traducción al inglés y portugués.
+
+## Personajes 3D
+
+El juego usa los personajes 3D si están dentro de **ServerStorage > Personajes** (con su nombre original, por ejemplo `U01_Botones`, `N03_Turista`, `G02_Travieso`). Si falta alguno, ese usa los bloques de antes.
+
+1. Descarga `Hotel-Vespera-Modelos.zip` y descomprímelo.
+2. En Studio: **Inicio > Importar 3D**. Elige un `.fbx`. Uniformes (U), huéspedes (N) y entidades (E): rig **R15**. Fantasmas (G) y monstruos (M): modelo normal. Unidad: **Stud**.
+3. Arrastra cada modelo importado a **ServerStorage > Personajes**.
+4. Clic derecho en la carpeta **Personajes > Guardar en archivo** como `Personajes.rbxmx` y súbelo al chat. Así cada versión nueva del juego ya viene con los personajes (se guarda en `assets/`).
+
+Ajustes en `src/server/Characters.luau`: `yawOffset = 180` si miran hacia atrás, `paletteTextureId` si salen grises.
+Modelos que usa: U00–U07 y U10 (uniformes), N02–N07 (huéspedes y VIP), N08 (huésped anómalo), E02 (Dama del Elevador), E03 (Huésped de la 000), G01 (sombra del espejo), G02 (travieso), G03 (seguidor), M01 (tuberías), M02 (maniquí).

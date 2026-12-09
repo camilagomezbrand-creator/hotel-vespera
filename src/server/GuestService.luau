@@ -11,6 +11,7 @@ local Uniforms = require(Shared.Uniforms)
 
 local State = require(script.Parent.State)
 local NPC = require(script.Parent.NPC)
+local Characters = require(script.Parent.Characters)
 local Builder = require(script.Parent.HotelBuilder)
 local AnomalyService = require(script.Parent.AnomalyService)
 local DataService = require(script.Parent.DataService)
@@ -310,8 +311,10 @@ end
 
 local function spawnGuest(guest, fromElevator: boolean?)
 	local start = fromElevator and Builder.spots.LobbyElevatorFront or Builder.spots.Entrance
+	local model = guest.anomalous and "N08_Anomalo" or Characters.pick(guest.vip and Characters.vips or Characters.guests)
 	guest.npc = NPC.create({
 		name = "Huesped",
+		model = model,
 		shirt = guest.shirt,
 		skin = guest.skin,
 		label = (guest.vip and "★ " or "") .. guest.name,
