@@ -144,8 +144,8 @@ Config.Products = {
 -- Lobby y hotel son dos "lugares" (places) de la misma experiencia.
 -- Si dejas los ids en 0, el juego los busca solo por nombre: el lugar que se llame "Hotel" y el que se llame "Lobby".
 Config.Places = {
-	HotelPlaceId = 0,
-	LobbyPlaceId = 0,
+	HotelPlaceId = 97395072071523,
+	LobbyPlaceId = 97273154235862,
 	GroupSize = 4, -- máximo de jugadores por ascensor (y por hotel)
 	GroupCountdown = 15, -- segundos de espera en el ascensor
 	FullCountdown = 5, -- si se llena, sale en 5 s
