@@ -13,6 +13,7 @@ local State = require(script.Parent.State)
 local Kinds = require(script.Parent.AnomalyKinds)
 local Builder = require(script.Parent.HotelBuilder)
 local DataService = require(script.Parent.DataService)
+local Minigames = require(script.Parent.Minigames)
 
 local AnomalyService = {}
 
@@ -102,6 +103,10 @@ function AnomalyService.spawn(def, point: BasePart?)
 	busy[point] = record
 	table.insert(active, record)
 	State.stats.spawned += 1
+	-- Los intrusos llegan con un aviso por radio y su truco
+	if def.category == "Intruso" and def.id ~= "dama_elevador" then
+		State.toastShift("📻 Gerente: algo entró al hotel... " .. def.name .. ". " .. (def.text or ""), "radio")
+	end
 	return record
 end
 
@@ -219,6 +224,23 @@ local function resolve(record, player: Player?, viaFix: boolean)
 	State.dirty = true
 end
 
+-- Un monstruo espantado con su truco: cuenta para el Archivo y calma el hotel
+function AnomalyService.banish(inst, player: Player?, text: string?)
+	for _, record in active do
+		if record.inst == inst then
+			if player then
+				AnomalyService.collect(player, record.def.id)
+				if text then
+					State.toast(player, text, "good")
+				end
+			end
+			resolve(record, player, false)
+			return true
+		end
+	end
+	return false
+end
+
 local function addFixPrompt(record)
 	local def = record.def
 	local target = partFor(record.inst.targets[1])
@@ -243,6 +265,15 @@ local function addFixPrompt(record)
 		end
 		if def.flashlight and not player:GetAttribute("FlashlightOn") then
 			State.toast(player, "🔦 Enciende la linterna (F) y vuelve a intentarlo.", "warn")
+			return
+		end
+		if def.category == "Luz" then
+			-- Las luces se arreglan conectando cables
+			Minigames.start(player, "Cables", target, def.category, function()
+				if table.find(active, record) then
+					resolve(record, player, true)
+				end
+			end)
 			return
 		end
 		resolve(record, player, true)
@@ -379,6 +410,60 @@ function AnomalyService.fixSpeedFor(player: Player, category: string?): number
 end
 
 function AnomalyService.start()
+	Kinds.banish = AnomalyService.banish
+	Minigames.init()
+
+	-- Llave de paso: espanta a la criatura de las tuberías
+	for _, wheel in CollectionService:GetTagged("Valve") do
+		local p = wheel:FindFirstChildOfClass("ProximityPrompt")
+		if p then
+			p.Triggered:Connect(function(player)
+				if not State.inShift(player) then
+					return
+				end
+				local any = false
+				for inst in Kinds.pipeMonsters do
+					any = true
+					AnomalyService.banish(inst, player, "🔧 ¡Cerraste la llave! La criatura se fue por las tuberías.")
+				end
+				if not any then
+					State.toast(player, "Las tuberías están tranquilas por ahora.", "info")
+				end
+			end)
+		end
+	end
+
+	-- 👁️ Miró al techo cuando no debía
+	local lastLook: { [Player]: number } = {}
+	Remotes.get("LookedUp").OnServerEvent:Connect(function(player, part)
+		if typeof(part) ~= "Instance" or not CollectionService:HasTag(part, "DontLookUp") or not State.inShift(player) then
+			return
+		end
+		if lastLook[player] and os.clock() - lastLook[player] < 3 then
+			return
+		end
+		lastLook[player] = os.clock()
+		local e = player:GetAttribute("Energy") or 100
+		player:SetAttribute("Energy", math.max(0, e - 15))
+		State.toast(player, "👁️ ¡No mires arriba! Te quitó energía. Repórtalo apuntando a su sombra en el piso.", "bad")
+	end)
+
+	-- Qué monstruos tiene cada jugador en pantalla (el maniquí se congela si lo miran)
+	Remotes.get("Watching").OnServerEvent:Connect(function(player, list)
+		if typeof(list) ~= "table" then
+			return
+		end
+		local now = os.clock()
+		for i, m in list do
+			if i > 6 then
+				break
+			end
+			if typeof(m) == "Instance" and CollectionService:HasTag(m, "Watchable") then
+				Kinds.watchers[m] = Kinds.watchers[m] or {}
+				Kinds.watchers[m][player] = now
+			end
+		end
+	end)
 	Remotes.get("Report").OnServerEvent:Connect(function(player, hit, category, fromCameras)
 		onReport(player, hit, category, fromCameras == true)
 	end)

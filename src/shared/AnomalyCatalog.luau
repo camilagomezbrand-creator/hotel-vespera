@@ -308,7 +308,7 @@ Catalog.list = {
 		fixTime = 3,
 		flashlight = true,
 		tier = 2,
-		text = "Apaga lámparas y roba linternas. Odia la luz directa.",
+		text = "Apaga lámparas y roba linternas. Truco: dale una galleta 🍪 del carrito de servicio o alúmbralo con la linterna.",
 	},
 	{
 		id = "fantasma_seguidor",
@@ -322,7 +322,17 @@ Catalog.list = {
 		flashlight = true,
 		chaser = true,
 		tier = 3,
-		text = "Te sigue despacio. Si te toca, te roba la energía.",
+		text = "Te sigue despacio y te roba energía. Truco: quédate quieto bajo una lámpara encendida y te pierde.",
+	},
+	{
+		id = "ojos_techo",
+		name = "No mires arriba",
+		category = "Intruso",
+		rarity = "Rara",
+		point = "GhostArea",
+		kind = "CeilingEyes",
+		tier = 2,
+		text = "Unos ojos en el techo. Si los miras, te quitan energía. Truco: repórtalos apuntando a su sombra en el piso.",
 	},
 	{
 		id = "maniqui_sastre",
@@ -333,7 +343,7 @@ Catalog.list = {
 		kind = "SlowMonster",
 		chaser = true,
 		tier = 4,
-		text = "Monstruo lento. Si te alcanza, despiertas en recepción.",
+		text = "Solo se mueve cuando nadie lo mira. Truco: no le quites los ojos de encima y repórtalo.",
 	},
 	{
 		id = "criatura_tuberias",
@@ -345,7 +355,7 @@ Catalog.list = {
 		chaser = true,
 		tier = 1,
 		special = "anger",
-		text = "Aparece cuando el hotel está Furioso. Repórtala para que se vaya.",
+		text = "Aparece cuando el hotel está Furioso. Truco: cierra la llave de paso 🔧 (lobby o Piso 1) o repórtala.",
 	},
 }
 

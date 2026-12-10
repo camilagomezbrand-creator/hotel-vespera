@@ -366,6 +366,30 @@ end
 -- LOBBY
 ------------------------------------------------------------------
 
+-- Llave de paso (truco contra la criatura de las tuberías)
+local function valve(parent, pos: Vector3, facing: Vector3)
+	local pipe = block(parent, "Tubo", Vector3.new(0.6, 6, 0.6), pos + Vector3.new(0, 1, 0), Color3.fromRGB(70, 75, 80), Enum.Material.Metal)
+	pipe.CanCollide = false
+	local wheel = Instance.new("Part")
+	wheel.Name = "LlaveDePaso"
+	wheel.Shape = Enum.PartType.Cylinder
+	wheel.Size = Vector3.new(0.3, 1.8, 1.8)
+	wheel.Color = Color3.fromRGB(190, 35, 35)
+	wheel.Material = Enum.Material.Metal
+	wheel.Anchored = true
+	wheel.CFrame = CFrame.lookAt(pos, pos + facing) * CFrame.Angles(0, math.rad(90), 0)
+	wheel.Parent = parent
+	CollectionService:AddTag(wheel, "Valve")
+	local p = Instance.new("ProximityPrompt")
+	p.ActionText = "Cerrar llave de paso"
+	p.ObjectText = "Tuberías"
+	p.HoldDuration = 2
+	p.MaxActivationDistance = 8
+	p.RequiresLineOfSight = false
+	p.Parent = wheel
+	return wheel
+end
+
 local function buildLobby(parent)
 	local F = "Lobby"
 	local Y = Builder.LOBBY_Y
@@ -444,6 +468,8 @@ local function buildLobby(parent)
 	cl.Parent = coffee
 	CollectionService:AddTag(coffee, "CoffeeMachine")
 	sign(parent, CFrame.lookAt(Vector3.new(-29, Y + 4, -29.4), Vector3.new(-29, Y + 4, 0)), "☕ Café", "+60% de energía. Tarda 3 segundos. No bebas con fantasmas cerca.", 4, 2.4)
+	valve(parent, Vector3.new(-39.3, Y + 3.5, -22), Vector3.new(1, 0, 0))
+	sign(parent, CFrame.lookAt(Vector3.new(-39.4, Y + 7.5, -22), Vector3.new(0, Y + 7.5, -22)), "🔧 Llave de paso", "Si sale la criatura de las tuberías, ciérrala.", 3.4, 2)
 
 	-- Carrito de servicio (pedidos)
 	local service = cart(parent, F, Vector3.new(-30, Y, -16), Vector3.new(1, 0, 0), false)
@@ -645,6 +671,7 @@ local function buildFloor1(parent)
 	block(parent, "FuseBox", Vector3.new(0.4, 3, 2), Vector3.new(-9.3, Y + 5, 3.5), Color3.fromRGB(90, 90, 95), Enum.Material.DiamondPlate)
 	sign(parent, CFrame.lookAt(Vector3.new(-9.4, Y + 8.5, 3.5), Vector3.new(0, Y + 8.5, 3.5)), "⚡ Fusibles", "Si se va la luz, ven aquí. Mantenimiento lo arregla más rápido.", 3.4, 2)
 
+	valve(parent, Vector3.new(-9.1, Y + 2.5, 7), Vector3.new(1, 0, 0))
 	-- Carritos de limpieza
 	cart(parent, F, Vector3.new(20, Y, 3.5), Vector3.new(1, 0, 0))
 	cart(parent, F, Vector3.new(97, Y, 24), Vector3.new(0, 0, 1))

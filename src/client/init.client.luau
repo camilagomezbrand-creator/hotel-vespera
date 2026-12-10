@@ -17,6 +17,8 @@ local Results = require(script.Results)
 local Intro = require(script.Intro)
 local Effects = require(script.Effects)
 local Guide = require(script.Guide)
+local Minigame = require(script.Minigame)
+local Senses = require(script.Senses)
 
 local player = Players.LocalPlayer
 
@@ -31,6 +33,8 @@ Cameras.start()
 Results.start()
 Effects.start()
 Guide.start(Hud.gui)
+Minigame.start()
+Senses.start()
 
 ------------------------------------------------------------------
 -- Datos del servidor

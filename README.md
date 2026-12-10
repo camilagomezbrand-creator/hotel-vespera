@@ -131,3 +131,20 @@ El juego usa los personajes 3D si están dentro de **ServerStorage > Personajes*
 
 Ajustes en `src/server/Characters.luau`: `yawOffset = 180` si miran hacia atrás, `paletteTextureId` si salen grises.
 Modelos que usa: U00–U07 y U10 (uniformes), N02–N07 (huéspedes y VIP), N08 (huésped anómalo), E02 (Dama del Elevador), E03 (Huésped de la 000), G01 (sombra del espejo), G02 (travieso), G03 (seguidor), M01 (tuberías), M02 (maniquí).
+
+## Lobby grande (Plaza Véspera) + Hotel
+
+La experiencia tiene **dos lugares**:
+- **Lobby** (`LobbyVespera.rbxlx`, código en `src/lobby`): lugar de inicio, hasta 30 jugadores. Ascensores de grupo (hasta 4) y uno de "Turno solo". Tablero de mejores rachas.
+- **Hotel** (`HotelVespera.rbxlx`): el turno. Cada grupo recibe su propio servidor privado (máx. 4).
+
+Publicar (una sola vez):
+1. En el Creator Hub > tu experiencia > **Lugares**: el lugar de inicio se renombra **Lobby**. Crea otro lugar llamado **Hotel**.
+2. Abre `LobbyVespera.rbxlx` en Studio > Archivo > Publicar en Roblox como... > tu experiencia > lugar **Lobby**.
+3. Abre `HotelVespera.rbxlx` > Publicar en Roblox como... > tu experiencia > lugar **Hotel**.
+4. En la configuración del lugar Hotel pon **Máximo de jugadores: 4**. En el Lobby: **30**.
+5. Activa el acceso a API (Configuración del juego > Seguridad) y prueba desde Roblox (en Studio no se puede viajar entre lugares).
+
+El juego encuentra los lugares por su nombre ("Hotel" y "Lobby"). Si quieres, pon los ids en `Config.Places`.
+
+Rojo: `rojo serve` (hotel) o `rojo serve lobby.project.json` (lobby).

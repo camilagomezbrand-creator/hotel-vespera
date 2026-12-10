@@ -16,6 +16,7 @@ local NAMES = {
 	"Microsleep", -- parpadeo por falta de energía
 	"PlayIntro",
 	"OpenRoleSelect",
+	"Minigame", -- abrir un mini-juego
 	-- jugador -> servidor
 	"Report",
 	"RespondGuest",
@@ -28,6 +29,11 @@ local NAMES = {
 	"SendRadio",
 	"SetQuietMode",
 	"IntroSeen",
+	"MinigameDone",
+	"LookedUp", -- miró al techo cuando no debía
+	"Watching", -- qué monstruos tiene en pantalla (para el maniquí)
+	"LeaveElevator", -- lobby: salir del ascensor de grupo
+	"ReturnToLobby", -- hotel: volver al lobby
 }
 
 local Remotes = {}

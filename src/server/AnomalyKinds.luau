@@ -113,8 +113,37 @@ local function nearestPlayer(position: Vector3, maxDistance: number)
 	return best, bestDist
 end
 
+-- ¿Hay una lámpara encendida cerca de esta posición?
+local function underLamp(pos: Vector3, radius: number): boolean
+	for _, l in CollectionService:GetTagged("Lamp") do
+		if l:IsA("BasePart") and (l.Position - pos).Magnitude < radius then
+			local light = l:FindFirstChildWhichIsA("Light")
+			if light and light.Enabled then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Quién está mirando cada modelo (lo avisa la pantalla de cada jugador)
+Kinds.watchers = {} :: { [Instance]: { [Player]: number } }
+local function isWatched(model: Instance): boolean
+	local w = Kinds.watchers[model]
+	if not w then
+		return false
+	end
+	local now = os.clock()
+	for player, t in w do
+		if now - t < 0.8 and not player:GetAttribute("Captured") then
+			return true
+		end
+	end
+	return false
+end
+
 -- Bucle de persecución para fantasmas y monstruos que caminan
-local function chase(inst, model: Model, onNear: (Player, number) -> ())
+local function chase(inst, model: Model, onNear: (Player, number) -> (), canMove: (() -> boolean)?)
 	local PathfindingService = game:GetService("PathfindingService")
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	local root = model.PrimaryPart
@@ -126,6 +155,10 @@ local function chase(inst, model: Model, onNear: (Player, number) -> ())
 		local nextPoint: Vector3? = nil
 		while inst.alive and model.Parent do
 			local target, dist = nearestPlayer(root.Position, 90)
+			if canMove and not canMove() then
+				hum:MoveTo(root.Position) -- congelado
+				target = nil
+			end
 			if target and target.Character then
 				local hrp = target.Character:FindFirstChild("HumanoidRootPart") :: BasePart
 				onNear(target, dist)
@@ -638,6 +671,30 @@ function Kinds.MischievousGhost(point: BasePart)
 			NPC.fadeOut(npc, 1)
 		end,
 	}
+	-- Truco: darle una galleta del carrito de servicio
+	local root = npc.PrimaryPart
+	if root then
+		local cookie = Instance.new("ProximityPrompt")
+		cookie.ActionText = "Darle una galleta 🍪"
+		cookie.ObjectText = "Fantasma travieso"
+		cookie.HoldDuration = 0.5
+		cookie.MaxActivationDistance = 12
+		cookie.RequiresLineOfSight = false
+		cookie.Parent = root
+		cookie.Triggered:Connect(function(player)
+			if not State.inShift(player) then
+				return
+			end
+			if player:GetAttribute("Carrying") ~= "Galleta" then
+				State.toast(player, "🍪 Le encantan las galletas. Toma una del carrito de servicio.", "info")
+				return
+			end
+			player:SetAttribute("Carrying", nil)
+			if Kinds.banish then
+				Kinds.banish(inst, player, "🍪 ¡El fantasma travieso se fue feliz con su galleta! (+Calma)")
+			end
+		end)
+	end
 	task.spawn(function()
 		while inst.alive ~= false and npc.Parent do
 			task.wait(rng:NextNumber(5, 9))
@@ -700,7 +757,18 @@ function Kinds.FollowerGhost(point: BasePart)
 		end,
 	}
 	inst.alive = true
+	local safeTime: { [Player]: number } = {}
 	chase(inst, npc, function(player, dist)
+		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		-- Truco: quédate quieto bajo una lámpara encendida y te pierde
+		if hrp and dist < 30 and underLamp(hrp.Position, 14) then
+			safeTime[player] = (safeTime[player] or 0) + 0.25
+			if safeTime[player] >= 4 and Kinds.banish then
+				Kinds.banish(inst, player, "💡 ¡La luz lo espantó! El que te sigue se fue.")
+			end
+			return
+		end
+		safeTime[player] = 0
 		if dist < 6 then
 			local e = player:GetAttribute("Energy") or 100
 			player:SetAttribute("Energy", math.max(0, e - Config.Energy.GhostDrainPerSecond * 0.25))
@@ -732,12 +800,84 @@ function Kinds.SlowMonster(point: BasePart, def)
 		end,
 	}
 	inst.alive = true
+	inst.pipes = isPipes
+	if not isPipes then
+		-- Truco del maniquí: solo se mueve cuando nadie lo está mirando
+		CollectionService:AddTag(npc, "Watchable")
+	end
 	chase(inst, npc, function(player, dist)
 		if dist < 4 then
 			State.capture(player, def.id)
 		end
+	end, if isPipes then nil else function()
+		return not isWatched(npc)
 	end)
+	if isPipes then
+		Kinds.pipeMonsters[inst] = true
+		local cleanup = inst.cleanup
+		inst.cleanup = function()
+			Kinds.pipeMonsters[inst] = nil
+			cleanup()
+		end
+	end
 	return inst
+end
+
+Kinds.pipeMonsters = {} :: { [any]: boolean }
+
+-- 👁️ No mires arriba: unos ojos en el techo. Si los miras, te quitan energía.
+-- Se reporta mirando su SOMBRA en el piso.
+function Kinds.CeilingEyes(point: BasePart)
+	local base = point.Position
+	local ceilingY = base.Y + 14
+	local ray = workspace:Raycast(base, Vector3.new(0, 30, 0))
+	if ray then
+		ceilingY = ray.Position.Y
+	end
+	local floorY = base.Y - 3
+	local down = workspace:Raycast(base, Vector3.new(0, -12, 0))
+	if down then
+		floorY = down.Position.Y
+	end
+	local eyes = Instance.new("Part")
+	eyes.Name = "OjosDelTecho"
+	eyes.Size = Vector3.new(5, 0.3, 3)
+	eyes.Anchored = true
+	eyes.CanCollide = false
+	eyes.Color = Color3.fromRGB(10, 8, 12)
+	eyes.Material = Enum.Material.SmoothPlastic
+	eyes.CFrame = CFrame.new(base.X, ceilingY - 0.2, base.Z)
+	for _, x in { -0.9, 0.9 } do
+		local e = Instance.new("Part")
+		e.Shape = Enum.PartType.Ball
+		e.Size = Vector3.new(0.6, 0.6, 0.6)
+		e.Anchored = true
+		e.CanCollide = false
+		e.Color = NEON
+		e.Material = Enum.Material.Neon
+		e.CFrame = eyes.CFrame * CFrame.new(x, -0.25, 0)
+		e.Parent = eyes
+	end
+	eyes.Parent = Builder.dynamic
+	CollectionService:AddTag(eyes, "DontLookUp")
+
+	local shadow = Instance.new("Part")
+	shadow.Name = "SombraEnElPiso"
+	shadow.Shape = Enum.PartType.Cylinder
+	shadow.Size = Vector3.new(0.1, 6, 6)
+	shadow.Anchored = true
+	shadow.CanCollide = false
+	shadow.Color = Color3.new(0, 0, 0)
+	shadow.Transparency = 0.35
+	shadow.CFrame = CFrame.new(base.X, floorY + 0.06, base.Z) * CFrame.Angles(0, 0, math.rad(90))
+	shadow.Parent = Builder.dynamic
+	return {
+		targets = { shadow, eyes },
+		cleanup = function()
+			eyes:Destroy()
+			shadow:Destroy()
+		end,
+	}
 end
 
 -- Para anomalías que solo existen en el mostrador (huéspedes anómalos)

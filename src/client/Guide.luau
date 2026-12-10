@@ -144,6 +144,10 @@ local function objective(): (string?, Instance?)
 
 	-- 2) Lo que llevas en la mano
 	local carrying = player:GetAttribute("Carrying")
+	if carrying == "Galleta" then
+		local ghost = workspace:FindFirstChild("FantasmaTravieso", true)
+		return "🍪 Llévale la galleta al fantasma travieso y pulsa E.", ghost
+	end
 	if carrying and snap.tasks then
 		for _, t in snap.tasks do
 			if t.kind == "order" and (t.item == carrying or string.find(t.text, carrying, 1, true)) then

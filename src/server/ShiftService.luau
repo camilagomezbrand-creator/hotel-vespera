@@ -213,14 +213,23 @@ local function endShift(success: boolean)
 			d.coins += pay
 			d.xp += xp
 			d.shifts += 1
+			if success then
+				d.streak += 1
+				d.bestStreak = math.max(d.bestStreak, d.streak)
+			else
+				d.streak = 0 -- perdiste: la racha vuelve a 0
+			end
 			d.bestStars = math.max(d.bestStars, stars)
 		end)
 		local newRankIndex, newRank = Ranks.forXp(data.xp)
 		DataService.save(player)
+		task.spawn(DataService.saveRecords, player)
 
 		local total = me.correct + me.wrong
 		Remotes.get("Results"):FireClient(player, {
 			success = success,
+			streak = data.streak,
+			bestStreak = data.bestStreak,
 			stars = stars,
 			reviews = reviews,
 			pay = pay,

@@ -65,6 +65,11 @@ function Results.show(r)
 	line(" ", { TextSize = 6 })
 	line("💰 Sueldo: +" .. r.pay .. " propinas" .. (r.multipliers.doublePay and "  (x2 con tu pase)" or "") .. "   ·   ⭐ x" .. string.format("%.2f", r.multipliers.stars) .. (r.multipliers.coop > 0 and ("   ·   👥 +" .. math.floor(r.multipliers.coop * 100) .. "%") or ""), { Font = Enum.Font.BuilderSansBold, TextSize = 20 })
 	line("📈 Experiencia: +" .. r.xp .. " XP", { Font = Enum.Font.BuilderSansBold, TextSize = 20 })
+	if r.streak and r.streak > 0 then
+		line("🔥 Racha: " .. r.streak .. " turnos seguidos" .. ((r.bestStreak or 0) > r.streak and ("  (récord: " .. r.bestStreak .. ")") or "  ¡Tu récord!"), { Font = Enum.Font.BuilderSansBold, TextSize = 20, TextColor3 = Color3.fromRGB(220, 110, 20) })
+	elseif r.streak == 0 then
+		line("💔 Perdiste la racha. Vuelves a 0. ¡La próxima noche la recuperas!", { Font = Enum.Font.BuilderSansBold, TextSize = 18, TextColor3 = C.wine })
+	end
 	if r.rankUp then
 		line("🎉 ¡Subiste de cargo! Ahora eres " .. r.rankUp, { Font = Enum.Font.Merriweather, TextSize = 24, TextColor3 = C.wine })
 	end

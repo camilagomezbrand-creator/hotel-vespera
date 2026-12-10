@@ -30,6 +30,31 @@ local function onPlayerAdded(player: Player)
 	end
 end
 
+-- Volver al lobby (Plaza Véspera)
+local Places = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Places)
+local returning: { [Player]: boolean } = {}
+Remotes.get("ReturnToLobby").OnServerEvent:Connect(function(player)
+	if returning[player] then
+		return
+	end
+	local lobbyId = Places.find("Lobby")
+	if game:GetService("RunService"):IsStudio() or not lobbyId then
+		Remotes.get("Toast"):FireClient(player, "🛗 El lobby solo funciona con el juego publicado.", "warn")
+		return
+	end
+	returning[player] = true
+	DataService.save(player)
+	local ok = pcall(function()
+		game:GetService("TeleportService"):TeleportAsync(lobbyId, { player })
+	end)
+	if not ok then
+		Remotes.get("Toast"):FireClient(player, "😕 No se pudo volver al lobby. Intenta otra vez.", "warn")
+	end
+	task.delay(10, function()
+		returning[player] = nil
+	end)
+end)
+
 Players.PlayerAdded:Connect(onPlayerAdded)
 for _, player in Players:GetPlayers() do
 	task.spawn(onPlayerAdded, player)

@@ -12,6 +12,7 @@ local Uniforms = require(Shared.Uniforms)
 local State = require(script.Parent.State)
 local NPC = require(script.Parent.NPC)
 local Characters = require(script.Parent.Characters)
+local Minigames = require(script.Parent.Minigames)
 local Builder = require(script.Parent.HotelBuilder)
 local AnomalyService = require(script.Parent.AnomalyService)
 local DataService = require(script.Parent.DataService)
@@ -184,10 +185,10 @@ local function addTask(t)
 		p.HoldDuration = 0.5
 	elseif t.kind == "complaint" then
 		p.ActionText = "Revisar el ruido"
-		p.HoldDuration = 3
+		p.HoldDuration = 0.3
 	elseif t.kind == "clean" then
 		p.ActionText = "Limpiar habitación"
-		p.HoldDuration = 5
+		p.HoldDuration = 0.3
 	end
 	p:SetAttribute("BaseHold", p.HoldDuration)
 	p.Parent = room.door
@@ -200,9 +201,17 @@ local function addTask(t)
 		if not table.find(tasks, t) then
 			return
 		end
+		if t.kind == "order" and player:GetAttribute("Carrying") ~= t.item then
+			State.toast(player, "Necesitas llevar " .. t.item .. ". Búscalo en el carrito de servicio del lobby.", "warn")
+			return
+		end
+		local game_ = t.kind == "order" and "Bandeja" or t.kind == "complaint" and "Fusibles" or "Manchas"
+		Minigames.start(player, game_, room.door, t.kind, function()
+		if not table.find(tasks, t) then
+			return
+		end
 		if t.kind == "order" then
 			if player:GetAttribute("Carrying") ~= t.item then
-				State.toast(player, "Necesitas llevar " .. t.item .. ". Búscalo en el carrito de servicio del lobby.", "warn")
 				return
 			end
 			player:SetAttribute("Carrying", nil)
@@ -245,6 +254,7 @@ local function addTask(t)
 				end
 			end
 		end
+		end)
 	end)
 	State.dirty = true
 	return t

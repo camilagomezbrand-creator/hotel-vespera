@@ -225,6 +225,9 @@ function Panels.playMode()
 		Size = UDim2.new(1, -20, 0, 40),
 		Parent = content,
 	})
+	UI.button("🛗 Volver al lobby", C.wine, { LayoutOrder = 5, Size = UDim2.fromOffset(240, 50), Parent = content }).MouseButton1Click:Connect(function()
+		Remotes.get("ReturnToLobby"):FireServer()
+	end)
 end
 
 Panels.roles = Panels.playMode
@@ -250,6 +253,9 @@ function Panels.menu()
 		end },
 		{ "👔 Vestidor", Panels.wardrobe },
 		{ "⚙️ Opciones", Panels.options },
+		{ "🛗 Volver al lobby", function()
+			Remotes.get("ReturnToLobby"):FireServer()
+		end },
 	}
 	for i, item in items do
 		UI.button(item[1], i == 1 and C.green or C.wine, { LayoutOrder = i, Size = UDim2.new(1, -20, 0, 58), TextSize = 20, Parent = content }).MouseButton1Click:Connect(item[2])

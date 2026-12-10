@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Ranks = require(Shared.Ranks)
+local Nameplate = require(Shared.Nameplate)
 local Uniforms = require(Shared.Uniforms)
 local Remotes = require(Shared.Remotes)
 
@@ -34,6 +35,8 @@ local function defaults()
 		goldKeys = 0, -- llaves doradas (moneda premium)
 		xp = 0,
 		shifts = 0,
+		streak = 0, -- turnos seguidos sin perder
+		bestStreak = 0,
 		bestStars = 0,
 		archive = {}, -- [idAnomalía] = { count = n, golden = bool }
 		uniforms = { Hotel = true },
@@ -90,6 +93,17 @@ function DataService.save(player: Player)
 	if not ok then
 		warn("[Datos] Error al guardar", player.Name, err)
 	end
+end
+
+-- Récord de racha para el tablero del lobby
+function DataService.saveRecords(player: Player)
+	local data = profiles[player]
+	if not data then
+		return
+	end
+	pcall(function()
+		DataStoreService:GetOrderedDataStore("HotelVespera_BestStreak"):SetAsync(key(player), data.bestStreak or 0)
+	end)
 end
 
 function DataService.get(player: Player)
@@ -151,11 +165,14 @@ function DataService.push(player: Player)
 		return
 	end
 	local rankIndex, rank, nextRank = Ranks.forXp(data.xp)
+	Nameplate.set(player, data.shifts, data.streak, rank.name)
 	Remotes.get("PlayerData"):FireClient(player, {
 		coins = data.coins,
 		goldKeys = data.goldKeys,
 		xp = data.xp,
 		shifts = data.shifts,
+		streak = data.streak,
+		bestStreak = data.bestStreak,
 		bestStars = data.bestStars,
 		archive = data.archive,
 		uniforms = data.uniforms,
@@ -172,6 +189,7 @@ function DataService.push(player: Player)
 end
 
 function DataService.start()
+	Nameplate.start()
 	Players.PlayerRemoving:Connect(function(player)
 		DataService.save(player)
 		profiles[player] = nil
