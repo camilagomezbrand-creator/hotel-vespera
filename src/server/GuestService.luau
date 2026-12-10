@@ -202,7 +202,7 @@ local function addTask(t)
 			return
 		end
 		if t.kind == "order" and player:GetAttribute("Carrying") ~= t.item then
-			State.toast(player, "Necesitas llevar " .. t.item .. ". Búscalo en el carrito de servicio del lobby.", "warn")
+			State.toast(player, "Necesitas llevar " .. t.item .. ". Búscalo en el carrito de servicio 🧺 (lobby o Piso 1).", "warn")
 			return
 		end
 		local game_ = t.kind == "order" and "Bandeja" or t.kind == "complaint" and "Fusibles" or "Manchas"

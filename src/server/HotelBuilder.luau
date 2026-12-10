@@ -170,8 +170,8 @@ local function lamp(parent, floor: string, pos: Vector3, isPoint: boolean?, brig
 	bulb.Shape = Enum.PartType.Ball
 	local light = Instance.new("PointLight")
 	light.Color = C.warmLight
-	light.Range = bright and 28 or 20
-	light.Brightness = bright and 2.4 or 1.6
+	light.Range = bright and 34 or 26
+	light.Brightness = bright and 3 or 2.2
 	light.Shadows = true
 	light.Parent = bulb
 	local cap = block(parent, "LampCap", Vector3.new(2.2, 0.4, 2.2), pos + Vector3.new(0, 0.9, 0), C.brass, Enum.Material.Metal)
@@ -301,15 +301,22 @@ end
 
 local function buildLighting()
 	Lighting.ClockTime = 0
-	Lighting.Brightness = 1.5
-	Lighting.Ambient = Color3.fromRGB(70, 65, 70)
-	Lighting.OutdoorAmbient = Color3.fromRGB(55, 55, 70)
-	Lighting.ExposureCompensation = 0.4
-	Lighting.EnvironmentDiffuseScale = 0.3
-	Lighting.EnvironmentSpecularScale = 0.3
+	-- Hotel bien iluminado al empezar (se pone más oscuro y raro cuando el hotel se enoja)
+	Lighting.Brightness = 2.2
+	Lighting.Ambient = Color3.fromRGB(120, 110, 108)
+	Lighting.OutdoorAmbient = Color3.fromRGB(95, 95, 110)
+	Lighting.ExposureCompensation = 0.7
+	Lighting.EnvironmentDiffuseScale = 0.6
+	Lighting.EnvironmentSpecularScale = 0.4
 	Lighting.FogColor = C.midnight
-	Lighting.FogStart = 80
-	Lighting.FogEnd = 300
+	Lighting.FogStart = 160
+	Lighting.FogEnd = 420
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "Calido"
+	cc.Brightness = 0.04
+	cc.Saturation = 0.1
+	cc.TintColor = Color3.fromRGB(255, 244, 230)
+	cc.Parent = Lighting
 	if not Lighting:FindFirstChild("HotelColor") then
 		local cc = Instance.new("ColorCorrectionEffect")
 		cc.Name = "HotelColor"
@@ -388,6 +395,53 @@ local function valve(parent, pos: Vector3, facing: Vector3)
 	p.RequiresLineOfSight = false
 	p.Parent = wheel
 	return wheel
+end
+
+-- Etiqueta flotante de cada zona de trabajo: se ve de lejos y dice qué se hace ahí
+local function station(parent, pos: Vector3, icon: string, title: string, action: string, color: Color3?)
+	local anchor = block(parent, "Estacion_" .. title, Vector3.new(0.2, 0.2, 0.2), pos, C.neon)
+	anchor.Transparency = 1
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "Estacion"
+	bb.Size = UDim2.fromOffset(190, 74)
+	bb.MaxDistance = 75
+	bb.LightInfluence = 0
+	bb.Parent = anchor
+	local f = Instance.new("Frame")
+	f.Size = UDim2.fromScale(1, 1)
+	f.BackgroundColor3 = color or C.midnight
+	f.BackgroundTransparency = 0.15
+	f.Parent = bb
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = f
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = C.brass
+	stroke.Thickness = 2
+	stroke.Parent = f
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Size = UDim2.new(1, -10, 0.58, 0)
+	t.Position = UDim2.fromOffset(5, 2)
+	t.Font = Enum.Font.BuilderSansBold
+	t.TextScaled = true
+	t.TextColor3 = Color3.fromHex("EFE3C8")
+	t.Text = icon .. " " .. title
+	t.Parent = f
+	local a = Instance.new("TextLabel")
+	a.BackgroundTransparency = 1
+	a.Size = UDim2.new(1, -10, 0.38, 0)
+	a.Position = UDim2.fromScale(0, 0.6) + UDim2.fromOffset(5, 0)
+	a.Font = Enum.Font.BuilderSans
+	a.TextScaled = true
+	a.TextColor3 = C.neon
+	a.Text = action
+	a.Parent = f
+	CollectionService:AddTag(anchor, "StationLabel")
+	return anchor
 end
 
 local function buildLobby(parent)
@@ -487,6 +541,19 @@ local function buildLobby(parent)
 	prompt(elev, "Subir al Piso 1", "Elevador", 0, 9)
 	sign(parent, CFrame.lookAt(Vector3.new(-39.4, Y + 6, 1.5), Vector3.new(0, Y + 6, 1.5)), "🛗 Elevador", "Piso 1: habitaciones 101 a 111. Si el elevador llega solo... no subas.", 4, 2.4)
 	Builder.spots.LobbyElevatorFront = Vector3.new(-35, Y, -5)
+
+	-- Etiquetas de las zonas de trabajo (todo a la vista)
+	station(parent, Vector3.new(0, Y + 9, -10), "🛎️", "Recepción", "Toca el timbre · revisa el libro", C.wine)
+	station(parent, Vector3.new(32, Y + 9, -24), "📹", "Cámaras", "Vigila y reporta desde aquí")
+	station(parent, Vector3.new(-34, Y + 8.5, -27), "☕", "Café", "Mantén E 3 s · +energía")
+	station(parent, Vector3.new(-30, Y + 8, -16), "🧺", "Carrito de servicio", "Toma el pedido aquí", C.green)
+	station(parent, Vector3.new(-37, Y + 11.5, -5), "🛗", "Elevador", "Sube al Piso 1")
+	station(parent, Vector3.new(-38, Y + 10.5, -22), "🔧", "Llave de paso", "Contra la criatura de tuberías")
+	station(parent, Vector3.new(37, Y + 10.5, 10), "📋", "Fichar entrada", "Elige rol y empieza", C.green)
+
+	-- Mapa del lobby para quien recién entra
+	block(parent, "PosteMapa", Vector3.new(0.5, 4, 0.5), Vector3.new(-12, Y + 2, 12.4), C.brass, Enum.Material.Metal)
+	sign(parent, CFrame.lookAt(Vector3.new(-12, Y + 5.6, 12), Vector3.new(-12, Y + 5.6, 40)), "🗺️ Tu lobby", "Frente: 🛎️ Recepción. Izquierda: ☕ Café, 🧺 Carrito y 🛗 Elevador. Derecha: 📋 Fichar y 📹 Cámaras. ¡Sigue la línea verde!", 6, 3.6)
 
 	-- Fichar entrada y reglas
 	local clockIn = block(parent, "ClockIn", Vector3.new(0.5, 5, 4), Vector3.new(39.5, Y + 4.5, 10), C.brass, Enum.Material.Metal)
@@ -672,6 +739,14 @@ local function buildFloor1(parent)
 	sign(parent, CFrame.lookAt(Vector3.new(-9.4, Y + 8.5, 3.5), Vector3.new(0, Y + 8.5, 3.5)), "⚡ Fusibles", "Si se va la luz, ven aquí. Mantenimiento lo arregla más rápido.", 3.4, 2)
 
 	valve(parent, Vector3.new(-9.1, Y + 2.5, 7), Vector3.new(1, 0, 0))
+	-- Carrito de servicio del piso (para no bajar al lobby por cada pedido)
+	local service = cart(parent, F, Vector3.new(-1, Y, 3.8), Vector3.new(1, 0, 0), false)
+	service.Name = "ServiceCart"
+	CollectionService:AddTag(service, "ServiceCart")
+	station(parent, Vector3.new(-6, Y + 10.5, 0), "🛗", "Elevador", "Baja al Lobby")
+	station(parent, Vector3.new(-4, Y + 8, -4), "☕", "Café", "Mantén E 3 s · +energía")
+	station(parent, Vector3.new(-1, Y + 6.5, 4), "🧺", "Carrito de servicio", "Pedidos del piso", C.green)
+	station(parent, Vector3.new(-9, Y + 9.5, 5), "⚡", "Fusibles y llave", "Mantenimiento")
 	-- Carritos de limpieza
 	cart(parent, F, Vector3.new(20, Y, 3.5), Vector3.new(1, 0, 0))
 	cart(parent, F, Vector3.new(97, Y, 24), Vector3.new(0, 0, 1))
@@ -691,10 +766,16 @@ local function buildFloor1(parent)
 
 	-- Lámparas del pasillo
 	for x = 0, 84, 12 do
-		lamp(parent, F, Vector3.new(x, Y + 10.6, 0))
+		lamp(parent, F, Vector3.new(x, Y + 10.6, 0), nil, true)
+	end
+	-- Una luz en cada habitación
+	for _, bed in parent:GetChildren() do
+		if bed.Name == "Bed" and bed:IsA("BasePart") and bed.Position.Y > Builder.FLOOR1_Y - 5 then
+			lamp(parent, F, bed.Position + Vector3.new(0, 9, 0), false)
+		end
 	end
 	for z = 15, 63, 12 do
-		lamp(parent, F, Vector3.new(94, Y + 10.6, z))
+		lamp(parent, F, Vector3.new(94, Y + 10.6, z), nil, true)
 	end
 
 	-- Plantas, mesa con teléfono, sillón

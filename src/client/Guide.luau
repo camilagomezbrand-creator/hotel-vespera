@@ -180,7 +180,7 @@ local function objective(): (string?, Instance?)
 			if mine then
 				if t.kind == "order" then
 					local item = t.item or "el pedido"
-					return "🧺 " .. t.text .. ": primero toma " .. item .. " en el carrito de servicio del lobby.", firstTagged("ServiceCart")
+					return "🧺 " .. t.text .. ": primero toma " .. item .. " en el carrito de servicio 🧺 (hay uno en el lobby y otro en el Piso 1).", nearestTagged("ServiceCart")
 				elseif t.kind == "clean" then
 					return "🧹 " .. t.text .. ": ve a la puerta y mantén E.", doorOf(t.room)
 				elseif t.kind == "complaint" then

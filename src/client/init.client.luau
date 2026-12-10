@@ -155,4 +155,26 @@ workspace:GetAttributeChangedSignal("HourIndex"):Connect(function()
 	end)
 end)
 
+------------------------------------------------------------------
+-- La luz baja cuando el hotel se enoja (empieza bien iluminado)
+------------------------------------------------------------------
+
+do
+	local Lighting = game:GetService("Lighting")
+	local TweenService = game:GetService("TweenService")
+	local EXPOSURE = { [0] = 0.7, [1] = 0.5, [2] = 0.25, [3] = 0 }
+	local AMBIENT = {
+		[0] = Color3.fromRGB(120, 110, 108),
+		[1] = Color3.fromRGB(100, 90, 92),
+		[2] = Color3.fromRGB(85, 70, 78),
+		[3] = Color3.fromRGB(70, 50, 60),
+	}
+	local function apply()
+		local anger = math.clamp(workspace:GetAttribute("Anger") or 0, 0, 3)
+		TweenService:Create(Lighting, TweenInfo.new(3), { ExposureCompensation = EXPOSURE[anger], Ambient = AMBIENT[anger] }):Play()
+	end
+	workspace:GetAttributeChangedSignal("Anger"):Connect(apply)
+	task.delay(2, apply)
+end
+
 print("🏨 Cliente de Hotel Véspera listo")
