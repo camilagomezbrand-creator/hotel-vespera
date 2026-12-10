@@ -172,7 +172,7 @@ local function lamp(parent, floor: string, pos: Vector3, isPoint: boolean?, brig
 	light.Color = C.warmLight
 	light.Range = bright and 34 or 26
 	light.Brightness = bright and 3 or 2.2
-	light.Shadows = true
+	light.Shadows = bright == true -- sombras solo en las lámparas grandes (más liviano en celular)
 	light.Parent = bulb
 	local cap = block(parent, "LampCap", Vector3.new(2.2, 0.4, 2.2), pos + Vector3.new(0, 0.9, 0), C.brass, Enum.Material.Metal)
 	cap.CanQuery = false

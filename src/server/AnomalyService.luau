@@ -282,6 +282,7 @@ local function addFixPrompt(record)
 	-- Señal verde para que el equipo sepa qué falta arreglar
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "FixMarker"
+	CollectionService:AddTag(bb, "FixMarker")
 	bb.Size = UDim2.fromOffset(46, 46)
 	bb.StudsOffset = Vector3.new(0, 3.5, 0)
 	bb.AlwaysOnTop = true

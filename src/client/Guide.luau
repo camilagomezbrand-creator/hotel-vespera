@@ -78,12 +78,11 @@ end
 -- La ⚠ más cercana (anomalías reportadas que falta arreglar)
 local function nearestFix(): Instance?
 	local me = hrp()
-	local hotel = workspace:FindFirstChild("Hotel")
-	if not me or not hotel then
+	if not me then
 		return nil
 	end
 	local best, bestD = nil, math.huge
-	for _, gui in hotel:GetDescendants() do
+	for _, gui in CollectionService:GetTagged("FixMarker") do
 		if gui:IsA("BillboardGui") and gui.Name == "FixMarker" and gui.Adornee then
 			local p = posOf(gui.Adornee)
 			local d = p and (p - me.Position).Magnitude or math.huge

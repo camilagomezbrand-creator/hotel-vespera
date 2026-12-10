@@ -72,7 +72,7 @@ local function lamppost(parent, pos: Vector3)
 	l.Color = C.warm
 	l.Range = 26
 	l.Brightness = 2
-	l.Shadows = true
+	l.Shadows = false
 	l.Parent = bulb
 end
 

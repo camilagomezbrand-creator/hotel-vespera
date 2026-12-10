@@ -33,7 +33,7 @@ server = item('Script','Server', modules(sd, {'init.server.luau'}), source=read(
 client = item('LocalScript','Client', modules(cd, {'init.client.luau'}), source=read(os.path.join(cd,'init.client.luau')))
 xml = ('<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">'
   + item('Workspace','Workspace')
-  + item('Lighting','Lighting', extra='<token name="Technology">4</token>')
+  + item('Lighting','Lighting', extra='<token name="Technology">3</token>')
   + item('ReplicatedStorage','ReplicatedStorage', shared)
   + item('ServerScriptService','ServerScriptService', server)
   + ('' if lobby else item('ServerStorage','ServerStorage', personajes()))
